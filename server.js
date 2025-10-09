@@ -19,29 +19,29 @@ connectDB();
 
 const app = express();
 
-const allowedOrigins = [
-  "http://localhost:5173",
-  "http://localhost:5175",
-];
-
+// ✅ CORS setup
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      // Allow all localhost ports during development or the deployed frontend
+      if (
+        !origin || // for tools like Postman
+        origin.startsWith("http://localhost:") || // any localhost port
+        origin === "https://study-genie-nine.vercel.app" // deployed frontend
+      ) {
         callback(null, true);
       } else {
         callback(new Error("Not allowed by CORS"));
       }
     },
-    credentials: true,
+    credentials: true, // allow cookies
   })
 );
 
-
 // ✅ Body parsing
-app.use(express.json()); // Parse JSON bodies
-app.use(express.urlencoded({ extended: true })); // Parse URL-encoded bodies
-app.use(cookieParser()); // Parse cookies
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
 // ✅ API Routes
 app.use("/", authRoutes);
