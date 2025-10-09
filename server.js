@@ -19,9 +19,21 @@ connectDB();
 
 const app = express();
 
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "https://your-frontend-deployed-url.com"
+];
+
 app.use(
   cors({
-    origin: ["http://localhost:5174", "https://stydy.onrender.com"], // allow dev and deployed frontend
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
     credentials: true,
   })
 );
