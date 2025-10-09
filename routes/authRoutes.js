@@ -4,6 +4,16 @@ const authRouter = express.Router();
 const { validateSignupData } = require("../utils/Validation");
 const User = require("../models/User");
 
+// Helper to set JWT cookie
+const setTokenCookie = (res, token) => {
+  res.cookie("token", token, {
+    httpOnly: true, // cannot be accessed via JS
+    secure: process.env.NODE_ENV === "production", // true on HTTPS (deployed)
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax", // allow cross-site in prod
+    maxAge: 8 * 60 * 60 * 1000, // 8 hours
+  });
+};
+
 // ----------------- SIGNUP -----------------
 authRouter.post("/signup", async (req, res) => {
   try {
@@ -28,18 +38,13 @@ authRouter.post("/signup", async (req, res) => {
 
     const savedUser = await user.save();
 
-    // Generate JWT token
+    // Generate JWT token and set cookie
     const token = savedUser.getJWT();
+    setTokenCookie(res, token);
 
-    // Set token in httpOnly cookie for deployed frontend
-    res.cookie("token", token, {
-      expires: new Date(Date.now() + 8 * 3600000), // 8 hours
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production", // ✅ true on deployed HTTPS
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax", // ✅ allow cross-site in production
-    });
-
-    res.status(201).json({ message: "User registered successfully", data: savedUser });
+    // Respond with user data (without password)
+    const { password: pwd, ...userData } = savedUser.toObject();
+    res.status(201).json({ message: "User registered successfully", data: userData });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -60,17 +65,12 @@ authRouter.post("/login", async (req, res) => {
     const isPasswordValid = await user.matchPassword(passwordClean);
     if (!isPasswordValid) throw new Error("Invalid credentials");
 
+    // Generate JWT token and set cookie
     const token = user.getJWT();
+    setTokenCookie(res, token);
 
-    // ✅ Set cookie for deployed frontend
-    res.cookie("token", token, {
-      expires: new Date(Date.now() + 8 * 3600000), // 8 hours
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-    });
-
-    res.status(200).json({ message: "Login successful", data: user });
+    const { password: pwd, ...userData } = user.toObject();
+    res.status(200).json({ message: "Login successful", data: userData });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -79,10 +79,10 @@ authRouter.post("/login", async (req, res) => {
 // ----------------- LOGOUT -----------------
 authRouter.post("/logout", (req, res) => {
   res.cookie("token", "", {
-    expires: new Date(0),
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    expires: new Date(0),
   });
   res.status(200).json({ message: "Logout successful" });
 });
