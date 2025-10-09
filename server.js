@@ -19,13 +19,13 @@ connectDB();
 
 const app = express();
 
-// ✅ CORS setup
 app.use(
   cors({
-    origin: "http://localhost:5173", // Frontend origin
-    credentials: true, // Allow cookies
+    origin: ["http://localhost:5173", "https://stydy.onrender.com"], // allow dev and deployed frontend
+    credentials: true,
   })
 );
+
 
 // ✅ Body parsing
 app.use(express.json()); // Parse JSON bodies
