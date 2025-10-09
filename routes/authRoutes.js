@@ -31,12 +31,12 @@ authRouter.post("/signup", async (req, res) => {
     // Generate JWT token
     const token = savedUser.getJWT();
 
-    // Set token in httpOnly cookie
+    // Set token in httpOnly cookie for deployed frontend
     res.cookie("token", token, {
       expires: new Date(Date.now() + 8 * 3600000), // 8 hours
-      httpOnly: true, // not accessible by JS
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production", // ✅ true on deployed HTTPS
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax", // ✅ allow cross-site in production
     });
 
     res.status(201).json({ message: "User registered successfully", data: savedUser });
@@ -62,11 +62,12 @@ authRouter.post("/login", async (req, res) => {
 
     const token = user.getJWT();
 
+    // ✅ Set cookie for deployed frontend
     res.cookie("token", token, {
       expires: new Date(Date.now() + 8 * 3600000), // 8 hours
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     });
 
     res.status(200).json({ message: "Login successful", data: user });
@@ -81,7 +82,7 @@ authRouter.post("/logout", (req, res) => {
     expires: new Date(0),
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
   });
   res.status(200).json({ message: "Logout successful" });
 });
