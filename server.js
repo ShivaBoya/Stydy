@@ -21,7 +21,7 @@ const app = express();
 
 app.use(
   cors({
-    origin: ["http://localhost:5173", "https://stydy.onrender.com"], // allow dev and deployed frontend
+    origin: ["http://localhost:5174", "https://stydy.onrender.com"], // allow dev and deployed frontend
     credentials: true,
   })
 );
