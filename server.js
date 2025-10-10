@@ -27,7 +27,7 @@ app.use(
       if (
         !origin || // for tools like Postman
         origin.startsWith("http://localhost:") || // any localhost port
-        origin === "https://study-genie-nine.vercel.app" // deployed frontend
+        origin === "https://study-genie-ai-shiva-project.vercel.app/" // deployed frontend
       ) {
         callback(null, true);
       } else {
